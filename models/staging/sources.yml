@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: erp                      # the name you'll type in source('erp', ...)
+    database: MFG_DB
+    schema: RAW
+    config:
+      loaded_at_field: _LOADED_AT  # used by `dbt source freshness` (chunk 3.6)
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 72, period: hour}
+    tables:
+      - name: plants
+        description: SAP plant master in RAW. Overwritten on change (SCD1).
+        columns:
+          - name: PLANT_ID
+            data_tests:
+              - unique
+              - not_null
+      - name: purchase_orders
+      - name: inventory_movements
+
+  - name: tms
+    database: MFG_DB
+    schema: RAW
+    config:
+      loaded_at_field: _LOADED_AT
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 72, period: hour}
+    tables:
+      - name: plant_shipments
+
+  - name: mes
+    database: MFG_DB
+    schema: RAW
+    tables:
+      - name: equipment_downtime

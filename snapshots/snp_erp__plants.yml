@@ -1,0 +1,9 @@
+snapshots:
+  - name: snp_erp__plants
+    relation: ref('stg_erp__plants')     # what to track: your staging view
+    config:
+      schema: snapshots                  # builds MFG_DB.SNAPSHOTS.SNP_ERP__PLANTS
+      unique_key: plant_id               # the business key: one "thing" = one plant
+      strategy: timestamp                # "a row changed" = its updated_at moved forward
+      updated_at: source_updated_at      # the column to compare
+      dbt_valid_to_current: "to_timestamp_ntz('9999-12-31')"   # open rows get 9999-12-31 instead of NULL

@@ -1,0 +1,15 @@
+mfg_dbt:                     # must match `profile:` in dbt_project.yml
+  target: dev                # which output below to use by default
+  outputs:
+    dev:                     # a "target" = one environment (later you'd add `prod:`)
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: DBT_SVC
+      role: TRANSFORMER
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PASSPHRASE') }}"
+      database: MFG_DB
+      warehouse: WH_MFG_XS
+      schema: STAGING                   # default schema if a model doesn't say otherwise
+      threads: 4                        # how many models dbt builds in parallel
+      query_tag: dbt_mfg                # tags every query dbt runs, so you can find them in Query History

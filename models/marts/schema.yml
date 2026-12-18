@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: dim_plant
+    description: Plant dimension, SCD Type 2. One row per plant version, plus an unknown member (plant_sk = '-1').
+    columns:
+      - name: plant_sk
+        description: Surrogate key, md5 of plant_id + valid_from. '-1' = unknown plant.
+        data_tests:
+          - unique
+          - not_null
+      - name: plant_id
+        description: SAP plant code. Repeats once per version.
+        data_tests:
+          - not_null
+      - name: is_current
+        description: TRUE for the version in effect today.
+
+  - name: fct_shipments
+    description: Accumulating snapshot fact. One row per shipment, updated as status changes. Incremental (merge on shipment_id).
+    columns:
+      - name: shipment_id
+        description: TMS shipment number (degenerate dimension).
+        data_tests:
+          - unique
+          - not_null
+      - name: plant_sk
+        description: Plant version valid on the ship date. Every value must exist in dim_plant.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_plant')
+                field: plant_sk
+      - name: is_on_time
+        description: TRUE if delivered on or before the planned date. NULL until delivered.
+      - name: freight_cost_usd
+        description: Freight cost in US dollars.

@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: stg_erp__plants
+    description: One row per plant from SAP ECC, renamed and typed.
+    columns:
+      - name: plant_id
+        description: SAP plant code (business key).
+        data_tests:
+          - unique
+          - not_null
+      - name: plant_type
+        description: FABRICATION, ASSEMBLY or DC.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['FABRICATION', 'ASSEMBLY', 'DC']
+
+  - name: stg_tms__plant_shipments
+    description: Latest version of each outbound shipment from the TMS (deduped from append-only RAW).
+    columns:
+      - name: shipment_id
+        description: TMS shipment number. One row per shipment after dedupe.
+        data_tests:
+          - unique
+          - not_null
+      - name: plant_id
+        description: Origin plant. Must exist in the plant master.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_erp__plants')
+                field: plant_id
+      - name: shipment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PLANNED', 'IN_TRANSIT', 'DELIVERED', 'EXCEPTION']
+      - name: transport_mode
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['FTL', 'LTL', 'RAIL', 'INTERMODAL', 'DRAYAGE']

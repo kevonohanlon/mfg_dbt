@@ -1,0 +1,25 @@
+name: mfg_dbt               # project name (lowercase, underscores)
+version: "1.0.0"
+profile: mfg_dbt            # which connection to use: points to an entry in profiles.yml (chunk 3.4)
+
+# Where dbt looks for each kind of file
+model-paths: ["models"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+# Folders `dbt clean` deletes (generated output, safe to throw away)
+clean-targets: ["target", "dbt_packages"]
+
+
+models:
+  mfg_dbt:                   # = the project name
+    staging:                 # = the folder models\staging
+      +materialized: view    # every model in this folder becomes a VIEW
+      +schema: staging       # ...built in the STAGING schema
+    marts:                      # new: the folder models\marts
+      +materialized: table      # Gold = physical tables (fast for Power BI)
+      +schema: analytics        # -> MFG_DB.ANALYTICS
+    
